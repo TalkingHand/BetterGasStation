@@ -20,7 +20,7 @@ A Project Zomboid Build 42 mod that makes refuelling at vanilla gas stations les
 - Lua only. The menus run on the client; the refuel and fill actions are vanilla actions, and the server rebuilds them from the pump the client picked without checking the distance, so a wider range works in multiplayer. The server needs the mod in its list for the sandbox option.
 - Hooks are installed after every mod has loaded (`OnGameStart`) and decorate the vanilla menus instead of replacing files, so vehicle mods that add their own menu entries keep working. Pumps added by other mods are found when they report fuel the vanilla way (`getPipedFuelAmount`).
 - Safe to add to or remove from a save.
-- Checked in single player (34 in-game test checks). Multiplayer: not tested yet.
+- Checked in single player (42 in-game test checks, real mouse right-clicks on a pump and a car). Multiplayer: not tested yet.
 
 ## Install
 
@@ -28,7 +28,7 @@ Steam Workshop (link after the first upload), or copy `Contents/mods/BetterGasSt
 
 ## Testing
 
-`pzt live` in this folder (PZTestHarness). Scenarios: pump at 3 and 4 tiles (vanilla misses 3), range 2, nearest pump with fuel past an empty one, refuel label in the context and radial menu, pump-limited amount, every reason (tank full, no power, empty, too far, no pump near), pump info line, fill all with a pump that runs short (three cans, a water bottle left alone), no power, unlimited fuel, and a real refuel from 3 tiles.
+`pzt live` in this folder (PZTestHarness). Scenarios: pump at 3 and 4 tiles (vanilla misses 3), range 2, nearest pump with fuel past an empty one, refuel label in the context and radial menu, pump-limited amount, every reason (tank full, no power, empty, too far, no pump near), pump info line, fill all with a pump that runs short (three cans, a water bottle left alone), no power, unlimited fuel, a real refuel from 3 tiles, the engine reason, a never-powered pump, and real mouse right-clicks at a Gas 2 Go station (`bash tests/tools/uitest.sh`).
 
 ## Support
 

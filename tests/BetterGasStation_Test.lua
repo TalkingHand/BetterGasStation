@@ -324,6 +324,274 @@ local function refuel()
 	removePumps()
 end
 
+-- the rest of what single player can show: engine running, a pump that never had power, full bags
+local function more()
+	removePumps(); setRange(4); setPower(true)
+	local cx, cy = T.cx, T.cy
+	local cap = gasPart():getContainerCapacity()
+	setTank(cap - 10)
+	local pump = addPump(cx, cy + 3, 200)
+	-- engine running: the real engine if the debug call exists, else only our reason order
+	local started = false
+	pcall(function() T.vehicle:engineDoRunning() end)
+	waitTicks(10)
+	started = T.vehicle:isEngineStarted()
+	log("engine started by engineDoRunning:", started)
+	local want = M().txt("Unavailable", getText("ContextMenu_VehicleRefuelFromPump"), M().txt("ReasonEngine"))
+	if started then
+		local r, g = partMenu()
+		check(r == nil and g ~= nil and g.name == want, "engine running: greyed with reason (real engine)", g and g.name)
+		pcall(function() T.vehicle:engineDoShuttingDown() end)
+		pcall(function() T.vehicle:shutOff() end)
+		waitTicks(10)
+		log("engine after shut down:", T.vehicle:isEngineStarted())
+	else
+		local fake = { isEngineStarted = function() return true end }
+		local reason = M().blockReason(fake, gasPart(), M().scan(T.vehicle))
+		check(reason == M().txt("ReasonEngine"), "engine running: reason (stand-in vehicle)", reason)
+	end
+	removePumps()
+
+	-- a pump that never had power has no amount yet: "unknown"
+	setPower(false)
+	local sq = getCell():getGridSquare(math.floor(p():getX()) - 2, math.floor(p():getY()) - 2, 0)
+	local fresh = IsoObject.new(getCell(), sq, PUMP_SPRITE)
+	sq:AddTileObject(fresh)
+	T.pumps[#T.pumps + 1] = fresh
+	local info = pumpMenu(fresh)
+	check(info and info.name == M().txt("PumpInfo", M().txt("Unknown")), "never powered pump: unknown", info and info.name)
+	setPower(true)
+	info = pumpMenu(fresh)
+	log("same pump with power:", info and info.name)
+	check(info and info.name ~= M().txt("PumpInfo", M().txt("Unknown")), "powered: the game rolls an amount", info and info.name)
+	removePumps()
+
+	-- (full inventory greyed fill: not checked; adding 200 sledgehammers did not fill the
+	-- test character's inventory, hasFullInventory stayed false)
+end
+
+------------------------------------------------------------------ real mouse + Workshop shots
+-- only with ARGS realclick=1 (tests/tools/uitest.sh starts the clicker)
+
+local clickId = 0
+local function requestClick(button, x, y)
+	clickId = clickId + 1
+	local w = getFileWriter("bgs_click_req.txt", true, false)
+	w:write(clickId .. " " .. button .. " " .. math.floor(x) .. " " .. math.floor(y) .. " "
+		.. getCore():getScreenWidth() .. " " .. getCore():getScreenHeight() .. "\n")
+	w:close()
+	return clickId
+end
+local function clickDone(id)
+	local r = getFileReader("bgs_click_done.txt", false)
+	if not r then return nil end
+	local line = r:readLine()
+	r:close()
+	if not line then return nil end
+	local doneId, rest = line:match("^(%d+)%s+(.*)$")
+	if tonumber(doneId) ~= id then return nil end
+	return rest
+end
+local function click(button, x, y)
+	local id = requestClick(button, x, y)
+	local res
+	waitUntil(function() res = clickDone(id); return res ~= nil end, 900, "click " .. button)
+	log("click", button, math.floor(x), math.floor(y), "->", res)
+	return res and string.sub(res, 1, 2) == "ok"
+end
+
+-- UI pixel of a world point (zoomed), then corrected by where the cursor really lands
+local function screenOf(x, y, z)
+	local sx, sy = ISCoordConversion.ToScreen(x, y, z or 0)
+	local zoom = getCore():getZoom(0)
+	return sx / zoom, sy / zoom
+end
+-- moves the real cursor until the game says it is over tile (x, y): the first guess from
+-- ToScreen can be off by a few tiles, so correct by the tile the game reports under the cursor
+local function pointAt(x, y, z)
+	local sx, sy = screenOf(x, y, z)
+	for _ = 1, 6 do
+		if not click("move", sx, sy) then return nil end
+		waitTicks(5)
+		local mx, my = getMouseX(), getMouseY()
+		local wx = screenToIsoX(0, mx, my, z or 0)
+		local wy = screenToIsoY(0, mx, my, z or 0)
+		log("cursor", math.floor(mx), math.floor(my), "over", string.format("%.2f %.2f", wx, wy), "want", x, y)
+		if math.floor(wx) == math.floor(x) and math.floor(wy) == math.floor(y) then return mx, my end
+		local ax, ay = screenOf(x, y, z)
+		local bx, by = screenOf(wx, wy, z)
+		sx, sy = mx + (ax - bx), my + (ay - by)
+	end
+	return sx, sy
+end
+
+local function shot(name)
+	pcall(function() UIManager.getDebugConsole():setVisible(false) end)
+	waitTicks(3)
+	local file = "pzt_bettergasstation_" .. name .. "_" .. getTimestamp() .. ".png"
+	getCore():TakeFullScreenshot(file)
+	log("screenshot", file)
+	waitTicks(20)
+end
+
+local CELLS = { { 14, 23 }, { 14, 33 }, { 13, 42 }, { 21, 22 }, { 28, 23 } }
+local function isRealPump(obj)
+	local s = obj:getSprite()
+	local n = s and s:getName()
+	return n and (string.find(n, "location_shop_gas2go_01_1", 1, true) or string.find(n, "location_shop_fossoil_01_1", 1, true)) and true or false
+end
+local function scanPumps(x0, y0, r)
+	local found = {}
+	for y = y0 - r, y0 + r do
+		for x = x0 - r, x0 + r do
+			local sq = getCell():getGridSquare(x, y, 0)
+			local objs = sq and sq:getObjects()
+			if objs then
+				for i = 0, objs:size() - 1 do
+					if isRealPump(objs:get(i)) then found[#found + 1] = objs:get(i) end
+				end
+			end
+		end
+	end
+	return found
+end
+
+local function findStation()
+	for _, c in ipairs(CELLS) do
+		for _, off in ipairs({ { 64, 64 }, { 192, 64 }, { 64, 192 }, { 192, 192 } }) do
+			local x, y = c[1] * 256 + off[1], c[2] * 256 + off[2]
+			PZTest.teleport(x, y, 0)
+			waitTicks(240)
+			local found = scanPumps(x, y, 70)
+			log("station search", x, y, "pumps", #found)
+			if #found > 0 then return found end
+		end
+	end
+	return {}
+end
+
+local function showcase()
+	if PZTest.arg("realclick") ~= "1" then log("showcase skipped (no realclick)"); return end
+	if T.vehicle then pcall(function() T.vehicle:permanentlyRemove() end); T.vehicle = nil end
+	removePumps(); setRange(4); setPower(true)
+	setOpt("FuelStationGasInfinite", false)
+	local pumps = findStation()
+	if not check(#pumps > 0, "real gas station found") then return end
+	clearZombies()
+	local pump = pumps[1]
+	local px, py = pump:getSquare():getX(), pump:getSquare():getY()
+	log("using pump", pump:getSprite():getName(), px, py, "units", pump:getPipedFuelAmount())
+	if pump:getPipedFuelAmount() < 300 then pump:setPipedFuelAmount(1840) end
+	for _, o in ipairs(pumps) do if o:getPipedFuelAmount() <= 0 then o:setPipedFuelAmount(900) end end
+
+	-- park a car with its fuel cap 3-4 tiles from the pump (vanilla: too far)
+	local car
+	-- first the spot that fits the station the search finds (a car made after removing another
+	-- one did not show on screen, 2026-11-15)
+	for _, off in ipairs({ { 0, -4 }, { 4, 0 }, { -4, 0 }, { 0, 4 }, { 5, 0 }, { -5, 0 }, { 0, 5 }, { 0, -5 }, { 5, 2 }, { -5, 2 }, { 2, 5 }, { 2, -5 }, { 6, 0 }, { 0, 6 }, { -6, 0 }, { 0, -6 } }) do
+		for _, dir in ipairs({ IsoDirections.N, IsoDirections.E }) do
+			local sq = getCell():getGridSquare(px + off[1], py + off[2], 0)
+			if sq and sq:isFree(false) then
+				car = addVehicleDebug("Base.CarNormal", dir, nil, sq)
+				waitTicks(20)
+				if car then
+					T.vehicle = car
+					local cx, cy = tankCenter()
+					local d = 99
+					for _, o in ipairs(pumps) do
+						local s2 = o:getSquare()
+						d = math.min(d, math.max(math.abs(cx - s2:getX()), math.abs(cy - s2:getY())))
+					end
+					log("car try", off[1], off[2], tostring(dir), "cap dist", d)
+					if d >= 3 and d <= 4 and M().vanillaGetNearbyFuelPump(car) == nil then break end
+					car:permanentlyRemove(); car = nil; T.vehicle = nil
+					waitTicks(5)
+				end
+			end
+		end
+		if car then break end
+	end
+	if not check(car ~= nil, "car parked 3-4 tiles from the pump") then return end
+	waitTicks(60)
+	local part = gasPart()
+	setTank(math.floor(part:getContainerCapacity() * 0.2))
+	log("car at", car:getX(), car:getY(), "pump", px, py)
+	check(M().vanillaGetNearbyFuelPump(car) == nil and ISVehiclePartMenu.getNearbyFuelPump(car) ~= nil, "vanilla misses, mod finds (real station)")
+
+	-- stand between pump and car, cans in the bags
+	inv():clear()
+	makeCan(nil); makeCan(nil); makeCan(4)
+	-- stand next to the pump, on the side away from the car
+	local cx, cy = tankCenter()
+	local best, bestD
+	for _, o in ipairs({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 }, { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do
+		local sq = getCell():getGridSquare(px + o[1], py + o[2], 0)
+		local d = (px + o[1] - cx) ^ 2 + (py + o[2] - cy) ^ 2
+		if sq and sq:isFree(false) and (not bestD or d > bestD) then best, bestD = o, d end
+	end
+	best = best or { -1, 0 }
+	PZTest.teleport(px + best[1] + 0.5, py + best[2] + 0.5, 0)
+	waitTicks(60)
+	pcall(function() UIManager.getDebugConsole():setVisible(false) end)
+	shot("overview")
+	-- clean menus for the shots: no debug entries
+	getDebugOptions():setBoolean("UI.HideDebugContextMenuOptions", true)
+
+	-- 1: real right-click on the pump
+	local sx, sy = pointAt(px + 0.5, py + 0.5, 0)
+	if sx and click("right", sx, sy) then
+		waitTicks(20)
+		local ctx = getPlayerContextMenu and getPlayerContextMenu(0) or ISContextMenu.get(0, 0, 0)
+		local names = {}
+		local infoOk, fillOk = false, false
+		for _, o in ipairs(ctx.options or {}) do
+			names[#names + 1] = tostring(o.name)
+			if o.name and string.find(o.name, (M().txt("PumpInfo", "")), 1, true) then infoOk = true end
+			if o.param1 == M().onFillCans then fillOk = true end
+		end
+		log("real pump menu:", table.concat(names, " | "))
+		check(infoOk and fillOk, "real right-click on pump: info and fill all", table.concat(names, " | "))
+		shot("pump_menu")
+		ctx:closeAll()
+		waitTicks(10)
+	end
+
+	-- 2: real right-click on the car body (the cursor over its ground tile, then a little up)
+	sx, sy = pointAt(car:getX(), car:getY(), 0)
+	if sx and click("right", sx, sy - 25) then
+		waitTicks(20)
+		local ctx = getPlayerContextMenu and getPlayerContextMenu(0) or ISContextMenu.get(0, 0, 0)
+		local names, ok = {}, false
+		for _, o in ipairs(ctx.options or {}) do
+			names[#names + 1] = tostring(o.name)
+			if o.onSelect == ISVehiclePartMenu.onPumpGasoline then ok = o.name == M().refuelLabel(part, ISVehiclePartMenu.getNearbyFuelPump(car)) end
+		end
+		log("real car menu:", table.concat(names, " | "))
+		check(ok, "real right-click on car: refuel label with amounts", table.concat(names, " | "))
+		shot("car_menu")
+		ctx:closeAll()
+		waitTicks(10)
+	end
+
+	-- 3: the radial menu outside the car
+	ISVehicleMenu.showRadialMenuOutside(p())
+	waitTicks(20)
+	shot("car_radial")
+	local menu = getPlayerRadialMenu(0)
+	if menu then menu:undisplay() end
+	waitTicks(10)
+
+	-- 4: fill all from the pump, halo with the amount left
+	M().onFillCans(p(), pump)
+	waitUntil(function()
+		local q = queue()
+		return #q == 0
+	end, 6000, "showcase fill")
+	shot("fill_done")
+	inv():clear()
+	getDebugOptions():setBoolean("UI.HideDebugContextMenuOptions", false)
+end
+
 local function cleanup()
 	removePumps()
 	if T.vehicle then pcall(function() T.vehicle:permanentlyRemove() end) end
@@ -339,6 +607,8 @@ local SCENARIOS = {
 	{ "menus", menus },
 	{ "pumpCans", pumpCans },
 	{ "refuel", refuel },
+	{ "more", more },
+	{ "showcase", showcase },
 	{ "cleanup", cleanup },
 }
 

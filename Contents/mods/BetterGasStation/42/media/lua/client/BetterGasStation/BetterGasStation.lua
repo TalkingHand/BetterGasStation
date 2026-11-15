@@ -314,8 +314,9 @@ function BGS.onFillWorldObjectContextMenu(playerNum, context, worldobjects, test
 	local pump = findPump(worldobjects)
 	if not playerObj or not pump then return end
 
+	-- an information line (normal text, does nothing when clicked)
 	local info = context:addOption(txt("PumpInfo", BGS.formatPump(pump)), nil, nil)
-	info.notAvailable = true
+	info.iconTexture = getTexture("media/ui/vehicles/vehicle_refuel_from_pump.png")
 	local tip = ISWorldObjectContextMenu.addToolTip()
 	tip.description = BGS.hasPower(pump) and txt("PumpPowered") or txt("ReasonNoPower")
 	info.toolTip = tip
@@ -357,10 +358,9 @@ end
 
 ---------------------------------------------------------------- install
 
-local installed = false
 function BGS.install()
-	if installed then return end
-	installed = true
+	if BGS.installed then return end
+	BGS.installed = true
 
 	-- feature 1: a pure lookup, replaced; vanilla and other mods call it through the table
 	BGS.vanillaGetNearbyFuelPump = ISVehiclePartMenu.getNearbyFuelPump
@@ -401,9 +401,11 @@ function BGS.install()
 		return r
 	end
 
-	Events.OnFillWorldObjectContextMenu.Add(BGS.onFillWorldObjectContextMenu)
 	log("installed (pump range " .. BGS.range() .. ")")
 end
+
+-- registered at file level through the table, so a Lua reload (pzt live) replaces it
+Events.OnFillWorldObjectContextMenu.Add(function(...) return BGS.onFillWorldObjectContextMenu(...) end)
 
 -- after every file has loaded, so a vehicle mod that replaces ISVehicleMenu.lua is wrapped too
 Events.OnGameStart.Add(BGS.install)
