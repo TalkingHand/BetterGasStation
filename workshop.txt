@@ -1,4 +1,5 @@
 version=1
+id=3840184128
 title=[42.22.2] Better Gas Station
 description=[h1]Better Gas Station[/h1]
 description=Refuelling at vanilla gas stations, less fiddly.
@@ -19,5 +20,5 @@ description=
 description=Source: https://github.com/TalkingHand/BetterGasStation
 description=
 description=[url=https://ko-fi.com/talkinghands2285][img]https://raw.githubusercontent.com/TalkingHand/BetterGasStation/main/art/kofi_button.png[/img][/url]
-tags=Build 42;Vehicles;Interface
+tags=Build 42;Interface;Vehicles
 visibility=public

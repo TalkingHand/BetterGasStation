@@ -24,7 +24,7 @@ A Project Zomboid Build 42 mod that makes refuelling at vanilla gas stations les
 
 ## Install
 
-Steam Workshop (link after the first upload), or copy `Contents/mods/BetterGasStation` into `%USERPROFILE%\Zomboid\mods\`.
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3840184128), or copy `Contents/mods/BetterGasStation` into `%USERPROFILE%\Zomboid\mods\`.
 
 ## Testing
 
