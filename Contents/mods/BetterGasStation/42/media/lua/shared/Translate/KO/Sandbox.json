@@ -1,0 +1,5 @@
+{
+    "Sandbox_BetterGasStation": "Better Gas Station",
+    "Sandbox_BetterGasStation_PumpRange": "주유기 거리(칸)",
+    "Sandbox_BetterGasStation_PumpRange_tooltip": "차량 주유구에서 주유기까지 이 거리(가로·세로 각 방향 칸 수) 안이면 주유할 수 있습니다. 바닐라는 2입니다."
+}

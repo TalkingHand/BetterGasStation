@@ -1,0 +1,11 @@
+VERSION = 1,
+
+option BetterGasStation.PumpRange
+{
+    type = integer,
+    default = 4,
+    min = 1,
+    max = 20,
+    page = BetterGasStation,
+    translation = BetterGasStation_PumpRange,
+}

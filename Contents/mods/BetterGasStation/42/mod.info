@@ -1,0 +1,8 @@
+name=Better Gas Station
+id=BetterGasStation
+description=Gas pumps work from a few tiles further away, menus show how much fuel the pump and the tank hold, a greyed-out option says why you can't refuel, and one click fills every petrol can you carry.
+poster=poster.png
+author=TalkingHand
+url=https://github.com/TalkingHand/BetterGasStation
+modversion=0.1.0
+versionMin=42.0

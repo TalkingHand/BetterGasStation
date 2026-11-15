@@ -1,0 +1,18 @@
+{
+    "IGUI_BetterGasStation_RefuelLabel": "%1 (+%2 L, tank %3/%4 L, pump %5)",
+    "IGUI_BetterGasStation_Unavailable": "%1 (%2)",
+    "IGUI_BetterGasStation_Litres": "%1 L",
+    "IGUI_BetterGasStation_Unlimited": "unlimited",
+    "IGUI_BetterGasStation_Unknown": "unknown",
+    "IGUI_BetterGasStation_ReasonNoPower": "the pump has no power",
+    "IGUI_BetterGasStation_ReasonEmpty": "the pump is empty",
+    "IGUI_BetterGasStation_ReasonTankFull": "tank is full, %1/%2 L",
+    "IGUI_BetterGasStation_ReasonTooFar": "fuel cap is %1 tiles from the pump, max %2",
+    "IGUI_BetterGasStation_ReasonEngine": "turn the engine off",
+    "IGUI_BetterGasStation_PumpInfo": "Fuel left in pump: %1",
+    "IGUI_BetterGasStation_PumpPowered": "The pump has power.",
+    "IGUI_BetterGasStation_PumpLeft": "Pump: %1 left",
+    "IGUI_BetterGasStation_FillCans": "Fill all petrol cans (%1)",
+    "IGUI_BetterGasStation_FillCansTip": "%1 containers, %2 L to fill. Pump: %3.",
+    "IGUI_BetterGasStation_FillCansPartial": "Not enough room or fuel for all: %1 containers, %2 L."
+}

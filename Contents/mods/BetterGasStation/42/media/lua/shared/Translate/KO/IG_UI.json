@@ -1,0 +1,18 @@
+{
+    "IGUI_BetterGasStation_RefuelLabel": "%1 (+%2 L, 연료통 %3/%4 L, 주유기 %5)",
+    "IGUI_BetterGasStation_Unavailable": "%1 (%2)",
+    "IGUI_BetterGasStation_Litres": "%1 L",
+    "IGUI_BetterGasStation_Unlimited": "무제한",
+    "IGUI_BetterGasStation_Unknown": "알 수 없음",
+    "IGUI_BetterGasStation_ReasonNoPower": "주유기에 전기가 없음",
+    "IGUI_BetterGasStation_ReasonEmpty": "주유기가 비어 있음",
+    "IGUI_BetterGasStation_ReasonTankFull": "연료통이 가득 참, %1/%2 L",
+    "IGUI_BetterGasStation_ReasonTooFar": "주유구가 주유기에서 %1칸 떨어짐, 최대 %2칸",
+    "IGUI_BetterGasStation_ReasonEngine": "시동을 끄세요",
+    "IGUI_BetterGasStation_PumpInfo": "주유기 남은 연료: %1",
+    "IGUI_BetterGasStation_PumpPowered": "주유기에 전기가 들어옵니다.",
+    "IGUI_BetterGasStation_PumpLeft": "주유기: %1 남음",
+    "IGUI_BetterGasStation_FillCans": "기름통 모두 채우기 (%1)",
+    "IGUI_BetterGasStation_FillCansTip": "용기 %1개, 채울 양 %2 L. 주유기: %3.",
+    "IGUI_BetterGasStation_FillCansPartial": "공간이나 연료가 모자라 일부만: 용기 %1개, %2 L."
+}

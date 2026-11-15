@@ -1,0 +1,33 @@
+# BetterGasStation: vanilla dependencies (format: _guide/README.md §9)
+# checked: 42.22.2 (code read 2026-11-15; single player pzt pending)
+#
+# kind	target	note
+
+lua-wrap	ISVehiclePartMenu.getNearbyFuelPump	client/Vehicles/ISUI/ISVehiclePartMenu.lua:25. Replaced (pure lookup, original kept as BetterGasStation.vanillaGetNearbyFuelPump, not called) at OnGameStart. Vanilla scans 5x5 around the GasTank area center and returns nil when any square is missing; ours scans the sandbox range, skips missing squares, nearest pump with fuel, powered first
+lua-wrap	ISVehicleMenu.FillPartMenu	client/Vehicles/ISUI/ISVehicleMenu.lua:1056. Wrapped at OnGameStart, original first, then relabel/add. Called with (playerIndex, context, nil, vehicle) from FillMenuOutsideVehicle :605 and (playerIndex, nil, radialMenu, vehicle) :316
+lua-wrap	ISTakeFuel.start / ISTakeFuel.perform	shared/TimedActions/ISTakeFuel.lua:36,52. Wrapped at OnGameStart, original always called; perform shows the pump's amount left (halo)
+lua-wrap	ISRefuelFromGasPump.start / ISRefuelFromGasPump.perform	shared/Vehicles/TimedActions/ISRefuelFromGasPump.lua:48,70. Same, halo after refuel
+lua-field	context option .onSelect == ISVehiclePartMenu.onPumpGasoline, .param1 == part	how the vanilla refuel option is found (ISVehicleMenu.lua:1096 context:addOption(name, playerObj, onPumpGasoline, part)); renamed in place (.name)
+lua-field	radial slice .command = {ISVehiclePartMenu.onPumpGasoline, playerObj, part}	ISRadialMenu:addSlice stores {command, arg1, arg2..}; ISVehicleMenu.lua:1094; text changed with ISRadialMenu:setSliceText
+lua-field	ISTakeFuel .amount / .itemStart / .itemTarget / .fuelStation, ISRefuelFromGasPump .pumpTarget / .fuelStation	set in new/getDuration; fill-all caps .amount and .itemTarget and recomputes maxTime
+lua-call	ISVehiclePartMenu.onPumpGasoline	the refuel the vanilla option starts (unchanged)
+lua-call	ISTakeFuel:new(character, fuelStation, petrolCan), ISTakeFuel:getDuration()	fill-all queues one per can
+lua-call	ISWorldObjectContextMenu.transferIfNeeded, ISInventoryPaneContextMenu.equipWeapon, ISInventoryTransferUtil.newInventoryTransferAction, luautils.walkAdj, ISTimedActionQueue.add	same steps as vanilla onTakeFuelNew (ISWorldObjectContextMenu.lua:2097)
+lua-call	ISWorldObjectContextMenu.addToolTip, ISContextMenu:addOption / addGetUpOption / calcWidth / setWidth, ISRadialMenu:addSlice / setSliceText	
+lua-call	HaloTextHelper.addGoodText	
+java-call	IsoObject:getPipedFuelAmount / setPipedFuelAmount / getSprite / getSquare / hasModData / getModData, PropertyContainer:has("fuelAmount")	
+java-call	IsoGridSquare:haveElectricity / hasGridPower / getObjects, BaseVehicle:getPartById / getAreaCenter / getPartCount / getPartByIndex / isEngineStarted / getZ, VehiclePart:isContainer / getContainerContentType / getContainerContentAmount / getContainerCapacity / getArea	
+java-call	FluidContainer:isEmpty / isInputLocked / contains(Fluid.Petrol) / getFreeCapacity / getCapacity, InventoryItem:hasTag(ItemTag.PETROL) / isBroken / getFluidContainer, ItemContainer:getAllEvalRecurse	
+event	Events.OnGameStart	install
+event	Events.OnFillWorldObjectContextMenu	pump right-click: amount line, fill all petrol cans
+data	sprite property fuelAmount	vanilla pumps location_shop_gas2go_01_12..15, location_shop_fossoil_01_12..15 (newtiledefinitions.tiles, value 20000)
+data	ContextMenu_VehicleRefuelFromPump	vanilla text, start of our labels
+sandbox	BetterGasStation.PumpRange	own, integer 1-20, default 4
+sandbox	AllowExteriorGenerator, FuelStationGasInfinite	vanilla
+assume	the server rebuilds ISRefuelFromGasPump / ISTakeFuel from the arguments the client sends (NetTimedAction.set saves the new() parameters, parse calls <Type>.new on the server; the pump goes as a NetObject) and checks only isValid: ISRefuelFromGasPump:isValid is "character in the gas tank area", ISTakeFuel:isValid is "pump > 0, inventory not full". No distance or power check on the server (jar 42.22.2 NetTimedAction, NetTimedActionPacket.processServer)	why a client-only pump choice is enough in MP; if the server ever checks the pump distance, a range above 2 is refused there
+assume	vanilla shows the refuel option only when: engine off, pump found, (AllowExteriorGenerator and haveElectricity) or hasGridPower, tank not full (ISVehicleMenu.lua:1064-1100)	our reasons mirror these; if vanilla adds a condition, the greyed option may be missing its reason
+assume	pump units: ISTakeFuel moves 1 unit = 1 L into a can; ISRefuelFromGasPump moves 1 unit = Vehicles.JerryCanLitres/8 = 1.25 L into a tank	pump amount shown as raw units "L"; vehicle "+N L" uses 1.25
+assume	IsoObject.getPipedFuelAmount (jar 42.22.2): 1000 with FuelStationGasInfinite; the starting amount is rolled only once the pump has power and kept in mod data "fuelAmount"; unpowered and never rolled gives no number	"unknown" shown in that case
+assume	setPipedFuelAmount transmits mod data (IsoObject.transmitModData), so the client's pump amount follows the server	halo uses min(client amount, own estimate) for the moment before the update arrives
+assume	vanilla ISTakeFuel:new takes min(pump, free capacity, carry room) at queue time; queued cans all see the full pump	fill-all plans the split itself and caps each action
+assume	vanilla pump right-click (ISWorldObjectContextMenuLogic.doFuelMenu, Java) already offers Take Gas From Pump / Fill All for any empty fluid container, and shows the pump amount only in debug	ours adds the amount line and a petrol-only fill-all next to it

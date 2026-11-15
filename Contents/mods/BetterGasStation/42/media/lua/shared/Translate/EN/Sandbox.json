@@ -1,0 +1,5 @@
+{
+    "Sandbox_BetterGasStation": "Better Gas Station",
+    "Sandbox_BetterGasStation_PumpRange": "Pump range (tiles)",
+    "Sandbox_BetterGasStation_PumpRange_tooltip": "How far a gas pump may be from the vehicle's fuel cap to refuel from it, counted in tiles in each direction. Vanilla is 2."
+}
