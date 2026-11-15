@@ -20,7 +20,7 @@ A Project Zomboid Build 42 mod that makes refuelling at vanilla gas stations les
 - Lua only. The menus run on the client; the refuel and fill actions are vanilla actions, and the server rebuilds them from the pump the client picked without checking the distance, so a wider range works in multiplayer. The server needs the mod in its list for the sandbox option.
 - Hooks are installed after every mod has loaded (`OnGameStart`) and decorate the vanilla menus instead of replacing files, so vehicle mods that add their own menu entries keep working. Pumps added by other mods are found when they report fuel the vanilla way (`getPipedFuelAmount`).
 - Safe to add to or remove from a save.
-- Multiplayer: not tested yet.
+- Checked in single player (34 in-game test checks). Multiplayer: not tested yet.
 
 ## Install
 

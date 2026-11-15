@@ -117,6 +117,7 @@ local function pumpMenu(pump)
 	for _, o in ipairs(ctx.options) do
 		if o.param1 == M().onFillCans then fill = o end
 		if o.name and string.find(o.name, (M().txt("PumpInfo", "")), 1, true) then info = o end
+		if T.verbose then log("pump menu option", o.name, o.onSelect, o.param1) end
 	end
 	ctx:setVisible(false)
 	return info, fill, ctx
@@ -350,6 +351,10 @@ local function onTick()
 		r.idx = r.idx + 1
 		local sc = SCENARIOS[r.idx]
 		if T.abort and sc and sc[1] ~= "cleanup" then r.idx = #SCENARIOS; sc = SCENARIOS[r.idx] end
+		-- start("a,b"): only those scenarios (setup and cleanup always run)
+		while sc and r.only and sc[1] ~= "setup" and sc[1] ~= "cleanup" and not string.find("," .. r.only .. ",", "," .. sc[1] .. ",", 1, true) do
+			r.idx = r.idx + 1; sc = SCENARIOS[r.idx]
+		end
 		if not sc then
 			T.scenario = "summary"
 			log("SUMMARY pass=" .. T.pass .. " fail=" .. T.fail)
@@ -366,9 +371,9 @@ local function onTick()
 end
 Events.OnTick.Add(onTick)
 
-function T.start()
+function T.start(only)
 	T.pass, T.fail, T.abort = 0, 0, false
-	T.run = { idx = 0, startedAt = getTimestamp() }
+	T.run = { idx = 0, startedAt = getTimestamp(), only = only }
 	log("started")
 end
 
@@ -387,4 +392,20 @@ function T.poll()
 	log("running", T.scenario, "pass=" .. T.pass, "fail=" .. T.fail)
 	PZTest.step("wait 60")
 	PZTest.step("lua BGSTest.poll()")
+end
+
+-- debug helper: what the pump menu adds for one empty can
+function T.dbg()
+	local B = BetterGasStation
+	local pl = getPlayer()
+	local inv = pl:getInventory()
+	inv:clear()
+	local c = inv:AddItem("Base.PetrolCan"); c:getFluidContainer():Empty()
+	local o = addPump(math.floor(pl:getX()) - 2, math.floor(pl:getY()) - 2, 50)
+	local ctx = ISContextMenu.get(0, 100, 100)
+	local ok, err = pcall(B.onFillWorldObjectContextMenu, 0, ctx, { o }, false)
+	log("dbg pcall", ok, err, "power", B.hasPower(o), "cans", #B.fillableCans(pl), "full", pl:hasFullInventory())
+	for i, v in ipairs(ctx.options) do log("dbg opt", i, v.name, v.onSelect, v.param1, B.onFillCans) end
+	ctx:setVisible(false)
+	removePumps(); inv:clear()
 end
