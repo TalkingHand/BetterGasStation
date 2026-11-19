@@ -1,0 +1,33 @@
+Refuelling at vanilla gas stations is fiddly: the car has to stop within 2 tiles of a pump, the menu doesn't say how much fuel there is, and when the option is missing you are left guessing why. Better Gas Station fixes that.
+
+[b]The pump range is a sandbox option, the menus show the fuel amounts, and a greyed-out option tells you why you can't refuel.[/b]
+
+[h2]Features[/h2]
+[list]
+[*][b]Wider pump range:[/b] vanilla only looks for a pump within 2 tiles of the fuel cap and gives up when a square nearby isn't loaded. Here the range is a sandbox option (default 4), unloaded squares are skipped, and the nearest pump that still has fuel is used, powered pumps first.
+[*][b]Fuel amounts in the menus:[/b] [b]Refuel from Gas Pump[/b] (right-click and radial menu) shows how much goes in, the tank's amount and capacity, and what the pump has left. Right-click a pump to see [b]Fuel left in pump[/b]. The amount left pops up over your head after each fill.
+[*][b]Why you can't refuel:[/b] instead of the option missing, it is greyed out with the reason: tank full, fuel cap too far from the pump (with the distance), pump empty, engine running, or no power. Nothing is added when there is no pump nearby.
+[*][b]Fill all petrol cans:[/b] right-click a pump and choose [b]Fill all petrol cans (N)[/b] to fill every empty petrol can and every container that already holds petrol, one after another. The tooltip shows how much is needed and what the pump has. When the pump runs short, the amounts are planned so that no can takes fuel the pump doesn't have, and cans are filled only as far as you can carry. Water bottles and other empty containers are left alone; vanilla's [b]Take Fuel[/b] is still there for them.
+[/list]
+
+[h2]Sandbox options[/h2]
+[table]
+[tr][th]Option[/th][th]Default[/th][th]Description[/th][/tr]
+[tr][td]Pump range (tiles)[/td][td]4[/td][td]How far a pump may be from the fuel cap, in tiles in each direction (1 to 20). Vanilla is 2.[/td][/tr]
+[/table]
+
+[h2]Limits[/h2]
+[list]
+[*]Tested in single player. Multiplayer not tested yet.
+[/list]
+
+[h2]Compatibility[/h2]
+[list]
+[*]Lua only, no vanilla files replaced. The menus are extended after every mod has loaded, so vehicle mods keep their own menu entries.
+[*]Refuelling and filling use the vanilla actions. The server rebuilds them from the pump the client picked, so the wider range should also work on servers. The server needs the mod in its mod list for the sandbox option.
+[*]Safe to add to or remove from an existing save.
+[/list]
+
+Source: https://github.com/TalkingHand/BetterGasStation
+
+[url=https://ko-fi.com/talkinghands2285][img]https://raw.githubusercontent.com/TalkingHand/BetterGasStation/main/art/kofi_button.png[/img][/url]
