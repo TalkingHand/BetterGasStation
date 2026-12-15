@@ -1,6 +1,6 @@
 version=1
 id=3840184128
-title=[42.22.2] Better Gas Station
+title=[42.23.0] Better Gas Station
 description=Refuelling at vanilla gas stations is fiddly: the car has to stop within 2 tiles of a pump, the menu doesn't say how much fuel there is, and when the option is missing you are left guessing why. Better Gas Station fixes that.
 description=
 description=[b]The pump range is a sandbox option, the menus show the fuel amounts, and a greyed-out option tells you why you can't refuel.[/b]

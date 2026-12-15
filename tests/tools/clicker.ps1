@@ -1,5 +1,5 @@
 # Real mouse clicks for the in-game test (copied from FishingSpotInfo; tests/tools/uitest.sh starts it). "move" only moves the cursor.
-# The test Lua writes Zomboid/Lua/bgs_click_req.txt = "<id> <left|right|aim|release> <x> <y> <screenW> <screenH>"
+# The test Lua writes (42.23.0+: Zomboid/mod_storage/bettergasstation/, the mod's getFileWriter storage; before: Zomboid/Lua/) bgs_click_req.txt = "<id> <left|right|aim|release> <x> <y> <screenW> <screenH>"
 # ("aim" moves the cursor there and holds left Ctrl, the Aim key, until "release")
 # (pixels in getCore():getScreenWidth/Height space, scaled to the window client size); this clicks there
 # with the real mouse (the cursor moves, then goes back) and
@@ -32,7 +32,8 @@ public static class BgsInput {
 # point and the cursor through a scale the DPI-aware game does not use
 [void][BgsInput]::SetProcessDPIAware()
 
-$luaDir = Join-Path $EnvDir "Zomboid\Lua"
+$luaDir = Join-Path $EnvDir "Zomboid\mod_storage\bettergasstation"
+New-Item -ItemType Directory -Force $luaDir | Out-Null
 $req = Join-Path $luaDir "bgs_click_req.txt"
 $done = Join-Path $luaDir "bgs_click_done.txt"
 $cacheDir = (Join-Path $EnvDir "Zomboid")

@@ -1,5 +1,5 @@
 # BetterGasStation: vanilla dependencies (format: _guide/README.md §9)
-# checked: 42.22.2 (single player pzt 2026-11-15, 42 PASS incl. real mouse right-clicks at a Gas 2 Go; multiplayer not tested)
+# checked: 42.23.0 (single player pzt run 131330, combined client _alltest, 2026-12-15: 37 PASS, 0 FAIL; static: vanilla diff 42.22.2→42.23.0, Java patch bytecode, precheck). Before: 42.22.2 (single player pzt 2026-11-15, 42 PASS incl. real mouse right-clicks at a Gas 2 Go; multiplayer not tested)
 #
 # kind	target	note
 
